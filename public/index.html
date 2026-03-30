@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinScope — Personal Finance Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ── Animated background ───────────────────────────── -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+
+  <!-- ── Header ────────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-mark">◈</span>
+      <span class="logo-text">Fin<em>Scope</em></span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="overview">Overview</button>
+      <button class="nav-tab" data-tab="stocks">Stocks</button>
+      <button class="nav-tab" data-tab="crypto">Crypto</button>
+      <button class="nav-tab" data-tab="news">News</button>
+    </nav>
+    <div class="header-right">
+      <div class="live-indicator"><span class="pulse-dot"></span>Live</div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ───────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ════ TAB: OVERVIEW ════════════════════════════════ -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="section-header">
+        <h2>Market Overview</h2>
+        <p class="section-sub">Watchlist &amp; top movers at a glance</p>
+      </div>
+
+      <!-- Watchlist quick-add -->
+      <div class="watchlist-bar">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="watchlist-input" placeholder="Add ticker (e.g. AAPL, MSFT)…" maxlength="10" autocomplete="off" />
+          <button id="watchlist-add-btn" class="btn-primary">Add</button>
+        </div>
+        <div class="watchlist-chips" id="watchlist-chips"></div>
+      </div>
+
+      <!-- Watchlist grid -->
+      <div class="cards-grid" id="overview-cards">
+        <div class="empty-state" id="overview-empty">
+          <span class="empty-icon">◎</span>
+          <p>Add tickers above to build your watchlist</p>
+        </div>
+      </div>
+
+      <!-- Top Crypto strip -->
+      <div class="section-header" style="margin-top:2.5rem">
+        <h2>Top Cryptocurrencies</h2>
+        <button class="btn-ghost" id="refresh-crypto-btn">↻ Refresh</button>
+      </div>
+      <div class="crypto-strip" id="crypto-strip">
+        <div class="loader-inline">Loading crypto data…</div>
+      </div>
+    </section>
+
+    <!-- ════ TAB: STOCKS ══════════════════════════════════ -->
+    <section class="tab-panel" id="tab-stocks">
+      <div class="section-header">
+        <h2>Stock Lookup</h2>
+        <p class="section-sub">Search any ticker for detailed info and 30-day chart</p>
+      </div>
+
+      <div class="lookup-bar">
+        <div class="search-wrap wide">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="stock-search-input" placeholder="Enter ticker symbol (e.g. TSLA)…" maxlength="10" autocomplete="off" />
+          <button id="stock-search-btn" class="btn-primary">Search</button>
+        </div>
+        <div class="quick-chips">
+          <span class="chip-label">Quick:</span>
+          <button class="quick-chip" data-sym="AAPL">AAPL</button>
+          <button class="quick-chip" data-sym="GOOGL">GOOGL</button>
+          <button class="quick-chip" data-sym="MSFT">MSFT</button>
+          <button class="quick-chip" data-sym="AMZN">AMZN</button>
+          <button class="quick-chip" data-sym="NVDA">NVDA</button>
+          <button class="quick-chip" data-sym="TSLA">TSLA</button>
+        </div>
+      </div>
+
+      <div id="stock-result" class="stock-result-area">
+        <div class="placeholder-art">
+          <div class="placeholder-chart-line"></div>
+          <p>Search a stock to see details</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════ TAB: CRYPTO ══════════════════════════════════ -->
+    <section class="tab-panel" id="tab-crypto">
+      <div class="section-header">
+        <h2>Crypto Market</h2>
+        <p class="section-sub">Real-time prices, search and sort</p>
+      </div>
+
+      <div class="crypto-controls">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="crypto-search-input" placeholder="Search by name or symbol…" autocomplete="off" />
+        </div>
+        <div class="sort-controls">
+          <span class="chip-label">Sort by:</span>
+          <button class="sort-btn active" data-sort="rank">Rank</button>
+          <button class="sort-btn" data-sort="price">Price</button>
+          <button class="sort-btn" data-sort="change24h">24h %</button>
+          <button class="sort-btn" data-sort="marketCap">Mkt Cap</button>
+        </div>
+      </div>
+
+      <div class="crypto-table-wrap">
+        <table class="crypto-table" id="crypto-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Price</th>
+              <th>24h %</th>
+              <th>Market Cap</th>
+            </tr>
+          </thead>
+          <tbody id="crypto-table-body">
+            <tr><td colspan="5" class="table-loader">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-header" style="margin-top:2.5rem">
+        <h2>Crypto Detail Lookup</h2>
+      </div>
+      <div class="lookup-bar">
+        <div class="search-wrap wide">
+          <span class="search-icon">⌕</span>
+          <input type="text" id="crypto-detail-input" placeholder="CoinGecko ID (e.g. bitcoin, ethereum)…" autocomplete="off" />
+          <button id="crypto-detail-btn" class="btn-primary">Fetch</button>
+        </div>
+        <div class="quick-chips">
+          <span class="chip-label">Quick:</span>
+          <button class="quick-chip" data-coin="bitcoin">BTC</button>
+          <button class="quick-chip" data-coin="ethereum">ETH</button>
+          <button class="quick-chip" data-coin="solana">SOL</button>
+          <button class="quick-chip" data-coin="cardano">ADA</button>
+        </div>
+      </div>
+      <div id="crypto-detail-result" class="stock-result-area">
+        <div class="placeholder-art"><p>Search a coin to see details</p></div>
+      </div>
+    </section>
+
+    <!-- ════ TAB: NEWS ════════════════════════════════════ -->
+    <section class="tab-panel" id="tab-news">
+      <div class="section-header">
+        <h2>Financial News</h2>
+        <p class="section-sub">Latest market news, filtered by category</p>
+      </div>
+
+      <div class="news-filters">
+        <button class="news-filter-btn active" data-cat="general">General</button>
+        <button class="news-filter-btn" data-cat="forex">Forex</button>
+        <button class="news-filter-btn" data-cat="crypto">Crypto</button>
+        <button class="news-filter-btn" data-cat="merger">M&amp;A</button>
+      </div>
+
+      <div class="news-grid" id="news-grid">
+        <div class="loader-inline">Loading news…</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Toast Notification ─────────────────────────────── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ── Stock Detail Modal ─────────────────────────────── -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
