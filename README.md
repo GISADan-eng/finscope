@@ -4,23 +4,6 @@
 
 ---
 
-## Table of Contents
-
-1. [What it does](#what-it-does)
-2. [Tech Stack](#tech-stack)
-3. [APIs Used](#apis-used)
-4. [Local Setup](#local-setup)
-5. [Running with Docker](#running-with-docker)
-6. [Deployment Guide](#deployment-guide)
-7. [Load Balancer Configuration](#load-balancer-configuration)
-8. [Features](#features)
-9. [Caching Strategy](#caching-strategy)
-10. [Security](#security)
-11. [Challenges & Solutions](#challenges--solutions)
-12. [Credits](#credits)
-
----
-
 ## What it does
 
 FinScope is a personal finance dashboard that solves a genuine problem: getting real-time financial data from multiple sources (stocks, crypto, news) in one clean interface. Users can:
@@ -30,21 +13,6 @@ FinScope is a personal finance dashboard that solves a genuine problem: getting 
 - **Browse and sort** the top 10 cryptocurrencies by rank, price, 24h change, or market cap
 - **Search crypto** by name or symbol with live filtering
 - **Read categorized financial news** (General, Forex, Crypto, M&A) from Finnhub
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Backend | Node.js 20, Express 4 |
-| Caching | node-cache (in-memory, TTL-based) |
-| Rate Limiting | express-rate-limit |
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
-| Charts | Chart.js 4 |
-| Fonts | Syne (display), DM Mono (body) |
-| Container | Docker, Docker Compose |
-| Reverse Proxy | Nginx |
 
 ---
 
@@ -243,14 +211,6 @@ The app is now accessible at **http://LB01_IP**.
 
 The Nginx load balancer uses **round-robin** distribution (default), sending alternate requests to Web01 and Web02.
 
-Key configuration details:
-
-- **Algorithm:** Round-robin with `weight=1` on each backend
-- **Health checks:** `max_fails=3 fail_timeout=30s` — if a server fails 3 requests within 30 seconds, it's marked down temporarily and all traffic reroutes to the healthy server
-- **Keepalive:** 16 persistent connections to backends for performance
-- **Forwarded headers:** `X-Real-IP` and `X-Forwarded-For` are set so the app sees real client IPs
-- **Static asset caching:** CSS/JS/images get a 7-day `Cache-Control` header at the proxy level
-
 ### Verify load balancing is working
 
 From your local machine:
@@ -265,10 +225,6 @@ docker compose logs -f app | grep "GET /api/health"
 # On Web02 — watch logs (in another terminal)
 docker compose logs -f app | grep "GET /api/health"
 ```
-
-You should see requests alternating between Web01 and Web02.
-
----
 
 ## Features
 
@@ -343,18 +299,3 @@ When testing frontend independently of the backend, CORS blocked requests. Solut
 Since node-cache is in-memory per server, a user hitting Web01 then Web02 would miss cache. Solution: TTLs are short enough that this is acceptable, and the `⚡ cached` indicator is per-server. A Redis cache layer would solve this fully (future improvement).
 
 ---
-
-## Credits
-
-- **[Finnhub](https://finnhub.io)** — Stock market data API (quotes, profiles, candles, news). Free tier, excellent documentation.
-- **[CoinGecko](https://www.coingecko.com)** — Cryptocurrency market data API. Industry standard, well-maintained free tier.
-- **[Chart.js](https://www.chartjs.org)** — Open-source charting library (MIT license)
-- **[Syne](https://fonts.google.com/specimen/Syne)** and **[DM Mono](https://fonts.google.com/specimen/DM+Mono)** — Google Fonts (Open Font License)
-- **[Express](https://expressjs.com)** — Node.js web framework (MIT)
-- **[node-cache](https://github.com/node-cache/node-cache)** — In-memory caching (MIT)
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE) for details.
