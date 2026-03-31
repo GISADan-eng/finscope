@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  # ── Finance Dashboard App ──────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: finscope-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # API keys — set these in a .env file (never commit .env!)
+      - FINNHUB_API_KEY=${FINNHUB_API_KEY}
+      - COINGECKO_API_KEY=${COINGECKO_API_KEY}
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - finscope-net
+
+networks:
+  finscope-net:
+    driver: bridge
